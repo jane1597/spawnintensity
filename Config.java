@@ -51,6 +51,17 @@ public final class Config {
             B.comment("Mobs that are never duplicated or removed (comma separated), e.g. \"somemod:big_boss\" or \"somemod:*\"")
                     .define("spawnBlacklist", "");
 
+    public static final ForgeConfigSpec.IntValue SPAWNS_PER_TICK =
+            B.comment("Lag control: at most this many extra mobs are created per server tick (the rest wait in a queue)")
+                    .defineInRange("maxExtraSpawnsPerTick", 3, 1, 30);
+    public static final ForgeConfigSpec.IntValue SCAN_SECONDS =
+            B.comment("Lag control: how often (seconds) the mod counts mobs and cleans up items. Higher = less lag")
+                    .defineInRange("scanIntervalSeconds", 5, 1, 30);
+    public static final ForgeConfigSpec.IntValue PAUSE_MSPT =
+            B.comment("Lag control: when the server tick takes longer than this many milliseconds (50 = the game is already at its",
+                            "limit) the mod stops making extra mobs and throws away the waiting ones. 0 = never pause")
+                    .defineInRange("pauseAboveMspt", 40, 0, 200);
+
     public static final ForgeConfigSpec SPEC = B.build();
 
     private Config() {}
@@ -90,14 +101,36 @@ public final class Config {
         return out;
     }
 
-    public static List<String> blacklist() { return split(str(SPAWN_BLACKLIST, "")); }
-    public static List<String> extraHostile() { return split(str(EXTRA_HOSTILE, "")); }
+    // The lists are parsed only when the text in the config changes, not on every mob.
+    private static String blRaw = null, ehRaw = null, stRaw = null;
+    private static List<String> blList = new ArrayList<>(), ehList = new ArrayList<>(), stList = new ArrayList<>();
 
-    public static List<String> spawnTypes() {
-        List<String> l = new ArrayList<>();
-        for (String s : split(str(SPAWN_TYPES, "NATURAL,CHUNK_GENERATION,STRUCTURE"))) l.add(s.toUpperCase(Locale.ROOT));
-        return l;
+    public static synchronized List<String> blacklist() {
+        String s = str(SPAWN_BLACKLIST, "");
+        if (!s.equals(blRaw)) { blRaw = s; blList = split(s); }
+        return blList;
     }
+
+    public static synchronized List<String> extraHostile() {
+        String s = str(EXTRA_HOSTILE, "");
+        if (!s.equals(ehRaw)) { ehRaw = s; ehList = split(s); }
+        return ehList;
+    }
+
+    public static synchronized List<String> spawnTypes() {
+        String s = str(SPAWN_TYPES, "NATURAL,CHUNK_GENERATION,STRUCTURE");
+        if (!s.equals(stRaw)) {
+            stRaw = s;
+            List<String> l = new ArrayList<>();
+            for (String p : split(s)) l.add(p.toUpperCase(Locale.ROOT));
+            stList = l;
+        }
+        return stList;
+    }
+
+    public static int spawnsPerTick() { return get(SPAWNS_PER_TICK, 3); }
+    public static int scanSeconds() { return get(SCAN_SECONDS, 5); }
+    public static int pauseMspt() { return get(PAUSE_MSPT, 40); }
 
     public static boolean multiplyUntracked() {
         try {

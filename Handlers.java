@@ -213,7 +213,7 @@ public class Handlers {
         if (neverClone(mob) || !matchesFilter(mob)) return;
         int cap = Config.mobCap();
         for (int i = 0; i < mult - 1; i++) {
-            if (currentCount() + queue.size() >= cap) break;
+            if (currentCount() + queue.size() >= cap || queue.size() >= 200) break;
             queue.add(new Pending(level, mob.getType(), x, y, z));
         }
     }
@@ -279,14 +279,22 @@ public class Handlers {
         if (server == null) return;
         tick++;
 
-        spawnQueued();
-        if (tick % 20 == 0) scan(server);
+        spawnQueued(server);
+        if (tick % (Config.scanSeconds() * 20) == 0) scan(server);
         if (tick % 40 == 0 && Config.apocalypse()) apocalypseSpawner(server);
     }
 
-    private void spawnQueued() {
+    private void spawnQueued(MinecraftServer server) {
+        if (queue.isEmpty()) return;
+        int limit = Config.pauseMspt();
+        if (limit > 0 && server.getAverageTickTime() > limit) {
+            // the server is already struggling: no extra mobs now
+            queue.clear();
+            return;
+        }
         int n = 0;
-        while (!queue.isEmpty() && n < 15) {
+        int perTick = Config.spawnsPerTick();
+        while (!queue.isEmpty() && n < perTick) {
             Pending p = queue.poll();
             n++;
             try {
@@ -310,19 +318,23 @@ public class Handlers {
                 m.finalizeSpawn(p.level(), p.level().getCurrentDifficultyAt(m.blockPosition()),
                         MobSpawnType.EVENT, null, null);
                 p.level().addFreshEntity(m);
+                countAll++;
+                if (isHostile(m)) countHostile++;
+                else if (isAnimal(m)) countAnimal++;
             } catch (Exception ignored) {
             }
         }
     }
 
-    /** Once a second: count mobs for the safety cap and remove old dropped items. */
+    /** Every few seconds (scanIntervalSeconds): count mobs for the safety cap and remove old dropped items. */
     private void scan(MinecraftServer server) {
         int all = 0, hostile = 0, animal = 0;
         int despawnTicks = Config.despawnSeconds() * 20;
+        int interval = Config.scanSeconds();
         List<ItemEntity> expired = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             for (Entity en : level.getAllEntities()) {
-                if (en instanceof AgeableMob am) adjustAge(am);
+                if (en instanceof AgeableMob am) adjustAge(am, interval);
                 if (en instanceof Mob) {
                     all++;
                     if (isHostile(en)) hostile++;
@@ -339,10 +351,10 @@ public class Handlers {
     }
 
     /**
-     * Runs once a second per animal. Adults: shorten the breeding cooldown. Babies: skip ahead so they
+     * Runs once per scan per animal. Adults: shorten the breeding cooldown. Babies: skip ahead so they
      * grow up in the chosen number of seconds. Vanilla values: cooldown 300 s, growing up 1200 s.
      */
-    private static void adjustAge(AgeableMob am) {
+    private static void adjustAge(AgeableMob am, int interval) {
         int age = am.getAge();
         if (age > 0) {
             int maxCooldown = Config.breedCooldown() * 20;
@@ -351,7 +363,7 @@ public class Handlers {
             int growSeconds = Config.babyGrowth();
             if (growSeconds < 1200) {
                 double factor = 1200.0 / growSeconds;
-                int extra = (int) Math.round((factor - 1.0) * 20.0);
+                int extra = (int) Math.round((factor - 1.0) * 20.0 * interval);
                 am.setAge(Math.min(0, age + extra));
             }
         }
