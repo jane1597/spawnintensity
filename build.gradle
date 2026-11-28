@@ -1,11 +1,9 @@
 plugins {
-    id 'eclipse'
-    id 'idea'
-    id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
 }
 
-version = '1.2.0'
+version = "1.2.0"
 group = 'com.spawnintensity'
 
 base {
@@ -16,34 +14,42 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 minecraft {
     mappings channel: 'official', version: '1.20.1'
+}
 
-    runs {
-        server {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                spawnintensity {
-                    source sourceSets.main
-                }
-            }
-        }
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
-
-repositories {
-}
-
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.4'
 }
 
-tasks.named('jar', Jar).configure {
-    finalizedBy 'reobfJar'
+// Flat repo: all files in one folder. Java files are compiled from here, and every file whose name
+// contains "__" goes into the jar with "__" turned into "/" (META-INF__mods.toml -> META-INF/mods.toml).
+sourceSets {
+    main {
+        java {
+            srcDirs = ['.']
+            include '*.java'
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+jar {
+    from('.') {
+        include '*__*'
+        include 'pack.mcmeta'
+        eachFile { details -> details.path = details.name.replace('__', '/') }
+        includeEmptyDirs = false
+    }
+}
+
+jar.finalizedBy('reobfJar')
