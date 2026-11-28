@@ -38,3 +38,6 @@ If the game lagged when the mod was installed, these settings (in `config/spawni
 - `pauseAboveMspt` (default 40): when the server tick takes longer than this many milliseconds, no extra mobs are made and the waiting ones are dropped.
 - `mobCap`: lower it (e.g. 150) on weaker PCs. High spawn multipliers (x20 and above) will still be heavy with many modded mobs.
 - The mod no longer re-reads its text lists (`spawnTypes`, `extraHostile`, `spawnBlacklist`) for every mob.
+
+## Torch-safe bases (v1.2.1)
+`respectLight` (default true) and `maxBlockLight` (default 7): extra clones and apocalypse zombies are not created where block light (torches, lanterns) is above the limit, so a lit base stays safe.

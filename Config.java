@@ -62,6 +62,14 @@ public final class Config {
                             "limit) the mod stops making extra mobs and throws away the waiting ones. 0 = never pause")
                     .defineInRange("pauseAboveMspt", 40, 0, 200);
 
+    public static final ForgeConfigSpec.BooleanValue RESPECT_LIGHT =
+            B.comment("Extra and apocalypse zombies/monsters do NOT appear where torches or other light sources light the ground",
+                            "(so your lit base stays safe). false = they can appear anywhere, like before")
+                    .define("respectLight", true);
+    public static final ForgeConfigSpec.IntValue MAX_BLOCK_LIGHT =
+            B.comment("Block light level (0-15) above which extra monsters may not appear. A torch gives 14 at the torch and",
+                            "drops by 1 per block. 7 = same as vanilla monsters").defineInRange("maxBlockLight", 7, 0, 15);
+
     public static final ForgeConfigSpec SPEC = B.build();
 
     private Config() {}
@@ -127,6 +135,11 @@ public final class Config {
         }
         return stList;
     }
+
+    public static boolean respectLight() {
+        try { return RESPECT_LIGHT.get(); } catch (IllegalStateException e) { return true; }
+    }
+    public static int maxBlockLight() { return get(MAX_BLOCK_LIGHT, 7); }
 
     public static int spawnsPerTick() { return get(SPAWNS_PER_TICK, 3); }
     public static int scanSeconds() { return get(SCAN_SECONDS, 5); }

@@ -37,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.common.Tags;
@@ -314,6 +315,10 @@ public class Handlers {
                 }
                 if (!placed) m.moveTo(p.x(), p.y(), p.z(), p.level().random.nextFloat() * 360f, 0f);
 
+                // never put monsters inside a torch-lit area (your base)
+                if (Config.respectLight() && isHostile(m)
+                        && p.level().getBrightness(LightLayer.BLOCK, m.blockPosition()) > Config.maxBlockLight()) continue;
+
                 seen.add(m);
                 m.finalizeSpawn(p.level(), p.level().getCurrentDifficultyAt(m.blockPosition()),
                         MobSpawnType.EVENT, null, null);
@@ -392,6 +397,9 @@ public class Handlers {
                 BlockPos ground = new BlockPos(x, y - 1, zc);
                 BlockState bs = level.getBlockState(ground);
                 if (!bs.blocksMotion() || !level.getFluidState(ground.above()).isEmpty()) continue;
+
+                if (Config.respectLight()
+                        && level.getBrightness(LightLayer.BLOCK, ground.above()) > Config.maxBlockLight()) continue;
 
                 Zombie zombie = EntityType.ZOMBIE.create(level);
                 if (zombie == null) continue;
