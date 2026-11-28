@@ -109,7 +109,14 @@ public class Handlers {
     }
 
     private static boolean isHostileNonZombie(Entity e) {
-        return isHostile(e) && !isAllowedZombie(e) && !isBoss(e) && !blacklisted(e);
+        return isHostile(e) && !isAllowedZombie(e) && !isBoss(e) && !blacklisted(e)
+                && (Config.apocalypseModded() || isVanillaMob(e));
+    }
+
+    /** Only the vanilla game's own mobs (namespace minecraft). Modded mobs are left alone in apocalypse mode. */
+    private static boolean isVanillaMob(Entity e) {
+        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(e.getType());
+        return id != null && id.getNamespace().equals("minecraft");
     }
 
     private static boolean blacklisted(Entity e) {

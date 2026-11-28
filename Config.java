@@ -70,6 +70,11 @@ public final class Config {
             B.comment("Block light level (0-15) above which extra monsters may not appear. A torch gives 14 at the torch and",
                             "drops by 1 per block. 7 = same as vanilla monsters").defineInRange("maxBlockLight", 7, 0, 15);
 
+    public static final ForgeConfigSpec.BooleanValue APOC_MODDED =
+            B.comment("Apocalypse mode also removes MODDED hostile mobs (like TACZ enemies).",
+                            "false (default) = only vanilla monsters are removed, modded enemies are left alone")
+                    .define("apocalypseAffectsModded", false);
+
     public static final ForgeConfigSpec SPEC = B.build();
 
     private Config() {}
@@ -134,6 +139,10 @@ public final class Config {
             stList = l;
         }
         return stList;
+    }
+
+    public static boolean apocalypseModded() {
+        try { return APOC_MODDED.get(); } catch (IllegalStateException e) { return false; }
     }
 
     public static boolean respectLight() {

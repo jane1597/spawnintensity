@@ -41,3 +41,6 @@ If the game lagged when the mod was installed, these settings (in `config/spawni
 
 ## Torch-safe bases (v1.2.1)
 `respectLight` (default true) and `maxBlockLight` (default 7): extra clones and apocalypse zombies are not created where block light (torches, lanterns) is above the limit, so a lit base stays safe.
+
+## Apocalypse and modded enemies (v1.2.2)
+Apocalypse mode now only removes and blocks VANILLA hostile mobs. Modded enemies (for example TACZ enemies) are left alone. Set `apocalypseAffectsModded = true` in the config to get the old behavior.
