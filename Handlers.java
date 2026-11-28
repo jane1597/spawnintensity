@@ -289,7 +289,7 @@ public class Handlers {
 
         spawnQueued(server);
         if (tick % (Config.scanSeconds() * 20) == 0) scan(server);
-        if (tick % 40 == 0 && Config.apocalypse()) apocalypseSpawner(server);
+        if (tick % 40 == 0 && Config.apocalypse() && Config.apocalypseSpawner()) apocalypseSpawner(server);
     }
 
     private void spawnQueued(MinecraftServer server) {

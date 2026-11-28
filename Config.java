@@ -75,6 +75,12 @@ public final class Config {
                             "false (default) = only vanilla monsters are removed, modded enemies are left alone")
                     .define("apocalypseAffectsModded", false);
 
+    public static final ForgeConfigSpec.BooleanValue APOC_SPAWNER =
+            B.comment("Apocalypse mode adds its own zombie waves around the player.",
+                            "false (default) = off: another mod can handle zombie spawning. The rest of apocalypse mode still works",
+                            "(vanilla monsters other than zombies are blocked, zombies do not burn, zombie loot)")
+                    .define("apocalypseZombieSpawner", false);
+
     public static final ForgeConfigSpec SPEC = B.build();
 
     private Config() {}
@@ -143,6 +149,10 @@ public final class Config {
 
     public static boolean apocalypseModded() {
         try { return APOC_MODDED.get(); } catch (IllegalStateException e) { return false; }
+    }
+
+    public static boolean apocalypseSpawner() {
+        try { return APOC_SPAWNER.get(); } catch (IllegalStateException e) { return false; }
     }
 
     public static boolean respectLight() {

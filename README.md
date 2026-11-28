@@ -44,3 +44,6 @@ If the game lagged when the mod was installed, these settings (in `config/spawni
 
 ## Apocalypse and modded enemies (v1.2.2)
 Apocalypse mode now only removes and blocks VANILLA hostile mobs. Modded enemies (for example TACZ enemies) are left alone. Set `apocalypseAffectsModded = true` in the config to get the old behavior.
+
+## Apocalypse zombie spawner off by default (v1.2.3)
+Apocalypse mode no longer spawns its own zombie waves (`apocalypseZombieSpawner = false`), so another zombie mod can do that. Set it to true to get the old waves back.
