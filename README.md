@@ -47,3 +47,9 @@ Apocalypse mode now only removes and blocks VANILLA hostile mobs. Modded enemies
 
 ## Apocalypse zombie spawner off by default (v1.2.3)
 Apocalypse mode no longer spawns its own zombie waves (`apocalypseZombieSpawner = false`), so another zombie mod can do that. Set it to true to get the old waves back.
+
+## Zombie variants (v1.2.4)
+In apocalypse mode every zombie kind is left alone: husks, drowned, zombie villagers, zombified piglins, and any mob whose id contains zombie, husk, drowned, ghoul, infected or walker. Add more in `apocalypseExtraZombies` (e.g. `mymod:runner,mymod:*`).
+
+## Only plain zombies (v1.2.5)
+In apocalypse mode (`apocalypseOnlyPlainZombies = true`, default) vanilla zombie variants (husk, drowned, zombie villager, zombified piglin) do not spawn and zombies cannot turn into drowned. Modded zombies are left alone. Set it to false to allow variants.

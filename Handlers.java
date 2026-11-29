@@ -108,8 +108,25 @@ public class Handlers {
         return !isHostile(e) && (e instanceof Animal || e.getType().getCategory() == MobCategory.CREATURE);
     }
 
+    /** Anything that counts as a zombie variant: vanilla zombie kinds, modded zombies by name, or the config list. */
+    public static boolean isZombieKind(Entity e) {
+        if (e instanceof Zombie) return true;
+        if (idMatches(e, Config.extraZombies())) return true;
+        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(e.getType());
+        if (id == null) return false;
+        String p = id.getPath();
+        return p.contains("zombie") || p.contains("husk") || p.contains("drowned") || p.contains("ghoul")
+                || p.contains("infected") || p.contains("walker");
+    }
+
+    /** Apocalypse + onlyPlainZombies: vanilla zombie variants (husk, drowned, zombie villager, zombified piglin). */
+    private static boolean isBlockedZombieVariant(Entity e) {
+        return Config.apocalypse() && Config.onlyPlainZombies()
+                && e instanceof Zombie && e.getType() != EntityType.ZOMBIE && isVanillaMob(e);
+    }
+
     private static boolean isHostileNonZombie(Entity e) {
-        return isHostile(e) && !isAllowedZombie(e) && !isBoss(e) && !blacklisted(e)
+        return isHostile(e) && !isZombieKind(e) && !isBoss(e) && !blacklisted(e)
                 && (Config.apocalypseModded() || isVanillaMob(e));
     }
 
@@ -199,7 +216,7 @@ public class Handlers {
             List<Entity> kill = new ArrayList<>();
             for (ServerLevel l : server.getAllLevels()) {
                 for (Entity e : l.getAllEntities()) {
-                    if (isHostileNonZombie(e)) kill.add(e);
+                    if (isHostileNonZombie(e) || isBlockedZombieVariant(e)) kill.add(e);
                 }
             }
             for (Entity e : kill) e.discard();
@@ -230,7 +247,7 @@ public class Handlers {
     public void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn e) {
         Mob mob = e.getEntity();
         seen.add(mob);
-        if (Config.apocalypse() && isHostileNonZombie(mob)) {
+        if (Config.apocalypse() && (isHostileNonZombie(mob) || isBlockedZombieVariant(mob))) {
             e.setSpawnCancelled(true);
             return;
         }
@@ -259,6 +276,16 @@ public class Handlers {
         if (mob.tickCount > 0) return;
         if (!(e.getLevel() instanceof ServerLevel level)) return;
         queueClones(level, mob, mob.getX(), mob.getY(), mob.getZ());
+    }
+
+    // Apocalypse: zombies stay plain zombies (no drowned, no husk, no zombie villager conversion)
+    @SubscribeEvent
+    public void onConvert(net.minecraftforge.event.entity.living.LivingConversionEvent.Pre e) {
+        if (!Config.apocalypse() || !Config.onlyPlainZombies()) return;
+        var out = e.getOutcome();
+        if (out == EntityType.DROWNED || out == EntityType.HUSK || out == EntityType.ZOMBIE_VILLAGER) {
+            e.setCanceled(true);
+        }
     }
 
     // Zombies don't burn in sunlight during apocalypse

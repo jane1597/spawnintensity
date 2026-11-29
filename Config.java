@@ -81,6 +81,17 @@ public final class Config {
                             "(vanilla monsters other than zombies are blocked, zombies do not burn, zombie loot)")
                     .define("apocalypseZombieSpawner", false);
 
+    public static final ForgeConfigSpec.ConfigValue<String> EXTRA_ZOMBIES =
+            B.comment("Apocalypse mode: extra mobs that count as zombies (never blocked). Comma separated, e.g. mymod:runner,mymod:*",
+                            "All vanilla zombie kinds (husk, drowned, zombie villager, zombified piglin) and any mob whose name contains",
+                            "zombie, husk, drowned, ghoul, infected or walker are already treated as zombies")
+                    .define("apocalypseExtraZombies", "");
+
+    public static final ForgeConfigSpec.BooleanValue APOC_ONLY_PLAIN =
+            B.comment("Apocalypse mode: ONLY the plain zombie. Vanilla zombie variants (husk, drowned, zombie villager, zombified piglin)",
+                            "do not spawn and zombies cannot turn into drowned. Modded zombies are not touched")
+                    .define("apocalypseOnlyPlainZombies", true);
+
     public static final ForgeConfigSpec SPEC = B.build();
 
     private Config() {}
@@ -145,6 +156,18 @@ public final class Config {
             stList = l;
         }
         return stList;
+    }
+
+    private static String ezRaw = null;
+    private static List<String> ezList = new ArrayList<>();
+    public static synchronized List<String> extraZombies() {
+        String s = str(EXTRA_ZOMBIES, "");
+        if (!s.equals(ezRaw)) { ezRaw = s; ezList = split(s); }
+        return ezList;
+    }
+
+    public static boolean onlyPlainZombies() {
+        try { return APOC_ONLY_PLAIN.get(); } catch (IllegalStateException e) { return true; }
     }
 
     public static boolean apocalypseModded() {
